@@ -30,12 +30,20 @@ func (f *fakeWiki) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"wiki_pages": l})
 	case r.Method == http.MethodPut:
 		var in struct {
-			Page wikiPage `json:"wiki_page"`
+			Page struct {
+				wikiPage
+				ParentTitle string `json:"parent_title"`
+			} `json:"wiki_page"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&in)
 		if p == nil {
 			p = &wikiPage{Title: name}
 			f.pages[name] = p
+			if f.pages[in.Page.ParentTitle] != nil { // 既存のページの親は変えられない利用者
+				p.Parent = &struct {
+					Title string `json:"title"`
+				}{in.Page.ParentTitle}
+			}
 		} else if in.Page.Version != p.Version {
 			w.WriteHeader(http.StatusConflict)
 			return
@@ -100,6 +108,9 @@ func TestWiki(t *testing.T) {
 	fails("x", "-base 5", "put", "P", "-base", "4")
 	ok("x", "saved P version 6\n", "put", "P", "-base", "5")
 	ok("# N\n", "saved N version 1\n", "put", "N", "-parent", "P")
+	fails("x", "did not set the parent", "put", "M", "-parent", "Missing")
+	fails("x", "did not set the parent", "put", "P", "-base", "6", "-parent", "N")
+	ok("x", "saved P version 8\n", "put", "P", "-base", "7")
 	f.race = true
 	fails("y", "changed by someone else", "append", "P")
 	if f.pages["P"].Text != "x\r\n" {

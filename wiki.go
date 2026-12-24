@@ -20,6 +20,9 @@ type wikiPage struct {
 	Title   string `json:"title"`
 	Text    string `json:"text"`
 	Version int    `json:"version"`
+	Parent  *struct {
+		Title string `json:"title"`
+	} `json:"parent,omitempty"`
 }
 
 func (a *app) wikiPath(title string) string {
@@ -44,7 +47,7 @@ func (a *app) wikiPut(ctx context.Context, title, text string, version int) erro
 		page["version"] = version
 	}
 	if a.o.parent != "" {
-		page["parent"] = map[string]any{"title": a.o.parent}
+		page["parent_title"] = a.o.parent
 	}
 	if err := a.c.do(ctx, http.MethodPut, a.wikiPath(title), nil, map[string]any{"wiki_page": page}, nil); err != nil {
 		if errors.Is(err, errConflict) {
@@ -59,8 +62,18 @@ func (a *app) wikiPut(ctx context.Context, title, text string, version int) erro
 	if normalize(saved.Text) != normalize(text) {
 		return fmt.Errorf("wiki page %q: the stored text differs from what was sent", title)
 	}
+	// 親は、ページが無いときも、既存のページを動かす権限が無いときも、黙って無視される
+	if a.o.parent != "" && (saved.Parent == nil || !sameTitle(saved.Parent.Title, a.o.parent)) {
+		return fmt.Errorf("saved %s version %d, but the server did not set the parent %q: the page does not exist, or this user may not move existing pages (permission to rename wiki pages)", saved.Title, saved.Version, a.o.parent)
+	}
 	fmt.Fprintf(a.out, "saved %s version %d\n", saved.Title, saved.Version)
 	return nil
+}
+
+// sameTitle はページ名の比較。サーバーは空白を "_" にし、先頭を大文字にする。
+func sameTitle(a, b string) bool {
+	n := func(s string) string { return strings.ReplaceAll(strings.TrimSpace(s), " ", "_") }
+	return strings.EqualFold(n(a), n(b))
 }
 
 func (a *app) wikiTitles(ctx context.Context) ([]string, error) {

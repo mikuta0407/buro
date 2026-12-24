@@ -1,0 +1,13 @@
+version: "2"
+linters:
+  default: none
+  enable: [errcheck, govet, staticcheck, unused, ineffassign, bodyclose, nilerr, errorlint, gosec]
+  settings:
+    errcheck:
+      exclude-functions: [fmt.Fprint, fmt.Fprintf, fmt.Fprintln, (io.Closer).Close, (io.ReadCloser).Close]
+    staticcheck:
+      checks: [all, -QF*, -ST*, -S1*]
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [bodyclose, errcheck, gosec, errorlint]

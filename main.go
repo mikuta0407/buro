@@ -60,6 +60,8 @@ usage: buro <command> [options]
   wiki put PAGE        create a page from standard input (-parent PAGE, -m COMMENT)
       -base VERSION    replace the whole page; VERSION is the one you read (see: wiki toc)
   meta                 show the project, trackers, statuses and priorities
+  init PROJECT         map this directory (-dir DIR) to a project in the configuration file (-force: remap)
+      -create          create the project if it does not exist (private; -name NAME, default PROJECT)
   skill install        write the Claude Code skill to ~/.claude/skills/buro (-dir DIR, -force)
   skill show           print it
   version
@@ -97,7 +99,8 @@ type options struct {
 	autoClose, all, json                                                   bool
 	limit, stale, notes, base                                              int
 	dir                                                                    string
-	force                                                                  bool
+	force, create                                                          bool
+	name                                                                   string
 }
 
 type app struct {
@@ -122,6 +125,7 @@ var commands = map[string]struct {
 	"done":          {"m", 1, 1},
 	"note":          {"", 2, 2},
 	"meta":          {"p", 0, 0},
+	"init":          {"dir create name force", 1, 1},
 	"wiki list":     {"p", 0, 0},
 	"wiki toc":      {"p", 1, 1},
 	"wiki show":     {"p", 1, -1},
@@ -181,6 +185,8 @@ func run(ctx context.Context, args []string, in io.Reader, out io.Writer) error 
 		return a.meta(ctx)
 	case "add":
 		return a.add(ctx, pos[0])
+	case "init":
+		return a.initProject(ctx, pos[0])
 	}
 	id, err := strconv.ParseInt(strings.TrimLeft(pos[0], "#"), 10, 64)
 	if err != nil || id <= 0 {
@@ -243,6 +249,10 @@ func (a *app) parse(cmd, flags string, args []string) ([]string, error) {
 			fs.StringVar(&o.dir, f, "", "")
 		case "force":
 			fs.BoolVar(&o.force, f, false, "")
+		case "create":
+			fs.BoolVar(&o.create, f, false, "")
+		case "name":
+			fs.StringVar(&o.name, f, "", "")
 		case "base":
 			fs.IntVar(&o.base, f, 0, "")
 		case "n":
@@ -290,7 +300,7 @@ func (a *app) text(s string) (string, error) {
 
 func (a *app) needProject() error {
 	if a.o.project == "" {
-		return errors.New(`no project for this directory: use -p PROJECT or add it to "projects" in the config file`)
+		return errors.New(`no project for this directory: use -p PROJECT, or map it with "buro init PROJECT"`)
 	}
 	return nil
 }

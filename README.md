@@ -40,6 +40,13 @@ go install github.com/mikuta0407/buro@latest
 
 ## 使い方
 
+ディレクトリを管理対象に加えます。Claude Code に「このディレクトリも buro で管理して」と頼んでも、同じことができます。
+
+```sh
+buro init myapp                             # 既存のプロジェクトに対応づける
+buro init myapp -create -name "My app"      # 無ければ非公開で作る（プロジェクトを作る権限が必要）
+```
+
 ```sh
 buro list                                   # 開いているチケット
 buro show 12                                # 本文、PR、直近のコメント 5 件

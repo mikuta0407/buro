@@ -79,18 +79,26 @@ func (c *config) projectFor(dir string) string {
 	if v := os.Getenv("BURO_PROJECT"); v != "" {
 		return v
 	}
-	home, _ := os.UserHomeDir()
 	best, found := -1, ""
 	for d, p := range c.Projects {
-		if d == "~" || strings.HasPrefix(d, "~/") {
-			d = filepath.Join(home, strings.TrimPrefix(d, "~"))
-		}
-		d = filepath.Clean(d)
-		if dir == d || strings.HasPrefix(dir, strings.TrimSuffix(d, string(filepath.Separator))+string(filepath.Separator)) {
-			if len(d) > best {
-				best, found = len(d), p
-			}
+		if d = expandHome(d); within(dir, d) && len(d) > best {
+			best, found = len(d), p
 		}
 	}
 	return found
+}
+
+// expandHome は先頭の "~" をホームディレクトリにし、末尾の "/" などを取り除く。
+func expandHome(d string) string {
+	if d == "~" || strings.HasPrefix(d, "~/") {
+		home, _ := os.UserHomeDir()
+		d = filepath.Join(home, strings.TrimPrefix(d, "~"))
+	}
+	return filepath.Clean(d)
+}
+
+// within は dir が parent と同じか、その中にあるか。
+func within(dir, parent string) bool {
+	sep := string(filepath.Separator)
+	return dir == parent || strings.HasPrefix(dir, strings.TrimSuffix(parent, sep)+sep)
 }

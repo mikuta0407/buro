@@ -6,6 +6,7 @@
     "default_projects_public": "0",
     "default_projects_modules": ["issue_tracking", "wiki"],
     "default_language": "ja",
+    "new_project_user_role_id": "6",
     "parent_issue_priority": "independent",
     "parent_issue_dates": "independent",
     "parent_issue_done_ratio": "independent"
@@ -31,7 +32,7 @@
       "name": "AI",
       "issues_visibility": "all",
       "permissions": [
-        "view_issues", "add_issues", "edit_issues", "add_issue_notes", "view_private_notes",
+        "add_project", "view_issues", "add_issues", "edit_issues", "add_issue_notes", "view_private_notes",
         "manage_issue_relations", "manage_subtasks", "manage_categories", "save_queries",
         "view_wiki_pages", "view_wiki_edits", "edit_wiki_pages", "view_files"
       ]

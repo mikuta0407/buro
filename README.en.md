@@ -27,7 +27,8 @@ from the server to the agent's instructions, is in [docs/setup.md](docs/setup.md
 ```
 
 `projects` maps directories to project identifiers; the closest parent of the current directory is used. `-p` and
-`BURO_PROJECT` override it. `BURO_URL`, `BURO_API_KEY` and `BURO_CONFIG` (path of the file) are also available.
+`BURO_PROJECT` override it. `buro init foo` adds the current directory; `buro init foo -create -name "Foo"` also creates
+a private project if it does not exist (the user needs a role with the permission to create projects). `BURO_URL`, `BURO_API_KEY` and `BURO_CONFIG` (path of the file) are also available.
 The URL must be `https` unless the host is `localhost`.
 
 | Key | Default | |

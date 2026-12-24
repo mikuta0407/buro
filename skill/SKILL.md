@@ -66,12 +66,12 @@ buro wiki toc ページ                    # 見出しと大きさ、版の番�
 buro wiki show ページ [見出しの一部]    # 全文、または必要な節だけ
 buro wiki append ページ [見出しの一部]  # 標準入力を、ページか節の末尾に足す
 buro wiki put ページ [-parent 親]       # 標準入力で新しいページを作る
-buro wiki put ページ -base 版           # 標準入力で全文を書き直す(版は toc で見る)
+buro wiki put ページ -base 版           # 標準入力で全文を書き直す(版は toc で見る)。-parent も付けると親を変える
 ```
 
 - 長いページは、`search` か `toc` で当たりを付けてから、必要な節だけ `show` する。
 - `put` は全文の上書き。直前に読んだ版を `-base` に渡す。`-m` で変更の説明を残せる。
-- 1 ページ 1 テーマ。経過の記録は残さず、古くなった記述は直す。新しいページは入口の `Wiki` からリンクする。
+- 1 ページ 1 テーマ。経過の記録は残さず、古くなった記述は直す。新しいページは `-parent` で `Wiki` か分類のページの下に置き、入口の `Wiki` からもリンクする(親が無いとサイドバーのツリーに出ない)。
 - ページやチケットからは `[[ページ名]]` でリンクする。ページ名に `:` `/` `.` `,` は使わない。
 - ページの削除と改名はできない(コマンドが無く、削除は権限も無い)。必要ならユーザーに頼む。
 - パスワードと、公開前の脆弱性は書かない。
@@ -86,7 +86,21 @@ buro wiki put ページ -base 版           # 標準入力で全文を書き直�
    - 既存に入れる: `buro init 識別子`
    - 新しく作る: `buro init 識別子 -create -name "名前"`(非公開で作られる)
 4. `buro list` が通ることを確かめる。`your role` が `none` か、書き込みのできないロールなら、ユーザーに伝える。
-5. そのディレクトリの `CLAUDE.local.md` に、次の内容を足す(既存の内容は残す)。git のリポジトリなら `git rev-parse --git-path info/exclude` のファイルに `/CLAUDE.local.md` を加え、コミットされないようにする。
+5. 新しく作ったときは、wiki の入口とサイドバーを作る。既存のプロジェクトなら `buro wiki list` で見て、無いページだけ作る。`Sidebar` が `HTTP 403` なら「Wikiページの保護」の権限がないので、ユーザーに伝えて先に進む。
+
+   ```sh
+   buro wiki put Wiki <<'EOS'
+   # 名前
+
+   このプロジェクトで調べて分かったことを置く。やることはチケットに書く。
+   EOS
+   buro wiki put Sidebar <<'EOS'
+   ### ページ一覧
+
+   {{child_pages(Wiki, parent=1)}}
+   EOS
+   ```
+6. そのディレクトリの `CLAUDE.local.md` に、次の内容を足す(既存の内容は残す)。git のリポジトリなら `git rev-parse --git-path info/exclude` のファイルに `/CLAUDE.local.md` を加え、コミットされないようにする。
 
 ```markdown
 # タスク管理(buro)

@@ -15,7 +15,7 @@ from the server to the agent's instructions, is in [docs/setup.md](docs/setup.md
 
 1. Enable the REST API in *Administration > Settings > API*.
 2. Create a user for the agent (not an administrator) and add it to the projects with a suitable role.
-3. Install `buro` (`go install github.com/mikuta0407/buro@latest`) and create
+3. Install `buro` ([Releases](https://github.com/mikuta0407/buro/releases) or `go install github.com/mikuta0407/buro@latest`) and create
    `~/.config/buro/config.json` with mode 600:
 
 ```json

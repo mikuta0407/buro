@@ -16,12 +16,15 @@ Markdown の ToDo が肥大化したり、更新し忘れたりするのを避�
 |---|---|
 | [buropher](https://github.com/mikuta0407/buropher) | チケットシステム（サーバー） |
 | **buro** | エージェント用の CLI、skill、サーバーの設定例 |
+| [buro-sync](https://github.com/mikuta0407/buro-sync) | GitHub の PR の動きをチケットに反映する（任意） |
 
 ## 導入
 
 ```sh
 go install github.com/mikuta0407/buro@latest
 ```
+
+ビルド済みのバイナリは [Releases](https://github.com/mikuta0407/buro/releases) にあります。
 
 `~/.config/buro/config.json`（600）に、サーバーとプロジェクトを書きます。
 

@@ -10,7 +10,7 @@ skill に書いてある決まり（「待ち」「確認待ち」の使い分�
 ### Buropher（新しいサーバー）
 
 [Buropher のインストール手順](https://github.com/mikuta0407/buropher/blob/main/docs/install.md)のうち、`init` に [setup.ja.json](../setup/setup.ja.json) を渡します。
-Buropher 1.1.0 より後の版が必要です。
+Buropher 1.2.0 以降が必要です。
 
 ```sh
 buropher init -lang ja -admin-password 'change-me' -setup setup.ja.json
@@ -100,6 +100,10 @@ skill は必要になったときにだけ読まれるので、いつも守っ�
 ```
 
 プロジェクトだけの決まり（証拠のファイルの置き場所、優先度の使い方など）もここに足します。
+
+## 5. GitHub の PR と同期する（任意）
+
+[buro-sync](https://github.com/mikuta0407/buro-sync) を定期的に動かすと、PR のマージやレビューがチケットに反映されます。
 
 ## 注意
 
